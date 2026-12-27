@@ -94,7 +94,7 @@ with st.expander("Was „Mitte“ in einem anderen Raum heißt", expanded=True):
 
 | Mitte | Raum | Was sie minimiert oder mittelt | Wer setzt an |
 |---|---|---|---|
-| Arithmetisch (Tag ab $c$ Uhr) | Zahlengerade, Schnitt bei $c$ Uhr | $\sum (h_i - c)^2$ mit Uhrzeiten in $[c, c + 24)$ | hängt am Schnittpunkt des Tages |
+| Arithmetisch (Tag ab $h_0$ Uhr) | Zahlengerade, Schnitt bei $h_0$ Uhr | $\sum (h_i - m)^2$ über $m$, mit Stunden $h_i$ in $[h_0, h_0 + 24)$ | hängt am Schnittpunkt des Tages |
 | Kreismittel (arctan2) | Kreis | Richtung der Resultierenden (extrinsisch: Sehne statt Bogen) | bei zwei Häufungen im Leeren; bei $R \approx 0$ Zufall |
 | Fréchet $p = 2$ | Kreis | $\sum d_{\text{Bogen}}^2$ (intrinsisch), **exakt aufgezählt** | kann mehrere lokale Minima haben |
 | Zirkulärer Median $p = 1$ | Kreis | $\sum d_{\text{Bogen}}$, liegt auf einem Datenpunkt | springt bei Gegenpunkten auf die andere Häufung |
@@ -368,7 +368,7 @@ st.markdown(
 **Bekannte Probleme und Unsicherheiten**
 
 - Die Zahlen der Experimente sind **Messungen an erzeugten Daten**. Das Torzeit- und das Lieferzeit-Szenario sind gewählt; dass sie einem echten Betrieb ähneln, ist nicht gezeigt.
-- Die Einfachform des Rayleigh-Tests ($P(nR^2 \\ge z) \\approx e^{-z}$) ist eine Näherung; ihre Größe wurde nachgemessen (E1), die Formelquelle nicht eingesehen. Literatur zum Mitteln von Quantilen und Wahrscheinlichkeiten wurde nicht gelesen; alle Aussagen sind eigene Messungen.
+- Die Einfachform des Rayleigh-Tests ($P(nR^2 \\ge z) \\approx e^{-z}$) ist eine Näherung; ihre Größe wurde nachgemessen (E1), die Formelquelle nicht eingesehen. Zum Mitteln von Quantilen wurde keine Literatur gelesen; alle Zahlen sind eigene Messungen.
 - Der CRPS wird aus einem Raster von 100 Quantilstufen gerechnet; das Raster ist für beide Verfahren gleich, der Rasterfehler wurde gegen die Formel geprüft (siehe README).
 - Mausklicks auf die Diagramme (Auswahl) sind nicht Teil der Demo.
     """
@@ -395,7 +395,7 @@ $$d(\theta, c) = \min\big(|\theta - c|,\ 2\pi - |\theta - c|\big).$$
 
 **Die Familie der Mitten.** Für $p \ge 1$ minimiert die Mitte
 
-$$F_p(c) = \frac{1}{n} \sum_{i=1}^{n} d(\theta_i, c)^p;$$
+$$G_p(c) = \frac{1}{n} \sum_{i=1}^{n} d(\theta_i, c)^p;$$
 
 $p = 2$ ist das (intrinsische) Fréchet-Mittel, $p = 1$ der zirkuläre Median, $p \to \infty$ die Mitte des kleinsten Bogens, der alle Punkte enthält.
 
@@ -409,9 +409,9 @@ $$R_{0{,}05} = \sqrt{\frac{-\ln 0{,}05}{n}} \approx \sqrt{\frac{3}{n}}.$$
 
 **Exakte Aufzählung des Fréchet-Mittels ($p = 2$).** Zwischen zwei aufeinanderfolgenden Gegenpunkten $\theta_i + \pi$ ist mit festen entfalteten Winkeln $a_i$
 
-$$F_2(c) = \frac{1}{n} \sum_{i=1}^{n} (c - a_i)^2,$$
+$$G_2(c) = \frac{1}{n} \sum_{i=1}^{n} (c - a_i)^2,$$
 
-also quadratisch mit dem Minimum bei $c^{*} = \frac{1}{n}\sum a_i$. Ein lokales Minimum von $F_2$ ist genau ein $c^{*}$, das in seinem eigenen Bogen liegt; an den Gegenpunkten knickt $F_2$ nach oben, dort liegt nie ein Minimum.
+also quadratisch mit dem Minimum bei $c^{*} = \frac{1}{n}\sum a_i$. Ein lokales Minimum von $G_2$ ist genau ein $c^{*}$, das in seinem eigenen Bogen liegt; an den Gegenpunkten knickt $G_2$ nach oben, dort liegt nie ein Minimum.
 
 **Erzeuger.** Die auf den Kreis gefaltete Normalverteilung mit Streuung $\sigma$ (Bogenmaß) hat die resultierende Länge
 
@@ -419,7 +419,7 @@ $$\rho = e^{-\sigma^{2}/2}.$$
 
 **Mischung und Quantilmittel.**
 
-$$F_{\mathrm{mix}}(x) = \sum_{j} w_j F_j(x), \qquad Q_{\mathrm{vin}}(p) = \sum_{j} w_j Q_j(p).$$
+$$F_{\mathrm{mix}}(x) = \sum_{j} w_j F_j(x), \qquad Q_{\mathrm{vin}}(q) = \sum_{j} w_j Q_j(q).$$
 
 Beide haben das Mittel $\bar\mu = \sum_j w_j \mu_j$. Die Varianz der Mischung ist
 
@@ -431,12 +431,15 @@ $$\mathrm{SG}(x) = \sum_{j} w_j\, \Phi\!\Big(\frac{\ln x - \ln m_j}{s}\Big).$$
 
 **Prognosegüte.** Der CRPS einer Verteilung mit Quantilfunktion $Q$ an der Beobachtung $y$ ist
 
-$$\mathrm{CRPS}(Q, y) = 2 \int_0^1 \rho_p\big(y - Q(p)\big)\, dp, \qquad \rho_p(u) = u\,\big(p - \mathbf{1}[u < 0]\big),$$
+$$\mathrm{CRPS}(Q, y) = 2 \int_0^1 L_q\big(y - Q(q)\big)\, dq, \qquad L_q(u) = u\,\big(q - \mathbf{1}[u < 0]\big),$$
 
-hier als Mittel über 100 Stufen $p = (i + 0{,}5)/100$.
+hier als Mittel über 100 Stufen $q = (i + 0{,}5)/100$.
 
-**Literatur.** Die Begriffe Fréchet-Mittel, Vincent-Mittel (Quantilmittel), lineare Mischung und Rayleigh-Test sind in der Literatur eingeführt; die Quellen wurden für diese Demo **nicht eingesehen**.
-Alle Aussagen der Demo sind eigene Messungen an erzeugten Daten und Umformungen, die in `tests/` gegen Handrechnung, `math.erfc` und `scipy` geprüft sind.
+**Literatur** (einschlägige Stellen gelesen): M. Fréchet, *Les éléments aléatoires de nature quelconque dans un espace distancié*, Ann. Inst. H. Poincaré 10 (1948), S. 227 ff. (Mitte als Minimierer in einem metrischen Raum; sie muss weder existieren noch eindeutig sein);
+T. Hotz, S. Huckemann, *Intrinsic means on the circle*, arXiv:1108.2141 (lokale Minima auf dem Kreis, keines gegenüber einer Punktmasse);
+T. Gneiting, R. Ranjan, *Combining predictive distributions*, arXiv:1106.1638 (Satz 3.1: Neutral gestreute, reguläre Prognosen ergeben linear gemischt eine überstreute, also zu breite Prognose).
+**Nicht eingesehen:** Quellen zum Vincent-Mittel (Quantilmittel) und zum Rayleigh-Test.
+Die Zahlen der Demo sind eigene Messungen an erzeugten Daten; die Formeln sind in `tests/` gegen Handrechnung, `math.erfc` und `scipy` geprüft.
         """
     )
 

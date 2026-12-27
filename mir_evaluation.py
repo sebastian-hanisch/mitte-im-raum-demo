@@ -220,8 +220,8 @@ def verdict_e3_night(night: dict, cut: dict) -> tuple[str, str]:
     """E3: Nachtschicht (feste Mitte) und Abhängigkeit vom Schnittpunkt."""
     a, c = night["rows"]["Arithmetisch (Tag ab 0 Uhr)"], night["rows"]["Kreismittel (arctan2)"]
     return "warning", (f"Nachtschicht mit der Mitte {hhmm(night['mu'])} Uhr (Streuung {de(night['sigma'], 1)} h, n = {night['n']}): Das arithmetische Mittel (Tag ab 0 Uhr) liegt im Median bei "
-                       f"{de(a['median_estimate_h']['mean'], 1)} Uhr, im Mittel {de(a['err_min']['mean'], 0)} Minuten neben der Mitte, Fensterabdeckung {pct(a['coverage']['mean'], 0)} %; "
-                       f"das Kreismittel liegt bei {de(c['median_estimate_h']['mean'], 2)} Uhr, {de(c['err_min']['mean'], 0)} Minuten daneben, Fensterabdeckung {pct(c['coverage']['mean'], 0)} %. "
+                       f"{hhmm(a['median_estimate_h']['mean'])} Uhr, im Mittel {de(a['err_min']['mean'], 0)} Minuten neben der Mitte, Fensterabdeckung {pct(a['coverage']['mean'], 0)} %; "
+                       f"das Kreismittel liegt bei {hhmm(c['median_estimate_h']['mean'])} Uhr, {de(c['err_min']['mean'], 0)} Minuten daneben, Fensterabdeckung {pct(c['coverage']['mean'], 0)} %. "
                        f"Je nach Tagesbeginn (0, 6, 12 oder 18 Uhr) streuen die arithmetischen Mittel derselben Nacht bei beliebiger Mitte in {pct(cut['range_gt_1h']['mean'], 0)} % der Nächte um mehr als eine Stunde.")
 
 

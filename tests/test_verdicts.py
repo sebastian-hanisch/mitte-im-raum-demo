@@ -166,8 +166,8 @@ def test_e3_verdicts():
     assert kind == "warning" and "Streuung von 1,0 Stunden" in text and "im Mittel 52 Minuten neben der wahren Mitte, das Kreismittel 6 Minuten" in text
     assert "fängt 60 % gegen 69 % der Ankünfte (ein Fenster um die wahre Mitte: 68 %)" in text
     kind, text = V.verdict_e3_night({"mu": 23.5, "sigma": 1.0, "n": 60, "rows": {**_gate_rows(444.0, 6.3)}}, {"range_gt_1h": ag(0.58)})
-    assert kind == "warning" and "Mitte 23:30 Uhr (Streuung 1,0 h, n = 60)" in text and "im Median bei 16,1 Uhr, im Mittel 444 Minuten neben der Mitte, Fensterabdeckung 60 %" in text
-    assert "Kreismittel liegt bei 23,50 Uhr, 6 Minuten daneben, Fensterabdeckung 69 %" in text and "in 58 % der Nächte um mehr als eine Stunde" in text
+    assert kind == "warning" and "Mitte 23:30 Uhr (Streuung 1,0 h, n = 60)" in text and "im Median bei 16:09 Uhr, im Mittel 444 Minuten neben der Mitte, Fensterabdeckung 60 %" in text
+    assert "Kreismittel liegt bei 23:30 Uhr, 6 Minuten daneben, Fensterabdeckung 69 %" in text and "in 58 % der Nächte um mehr als eine Stunde" in text
     rows = {name: {"coverage": ag(c)} for name, c in (("Arithmetisch (Tag ab 0 Uhr)", 0.0), ("Kreismittel (arctan2)", 0.24), ("Fréchet p = 2", 0.0), ("Zirkulärer Median p = 1", 0.30), ("Kleinster Bogen p = ∞", 0.0))}
     rows["_R"] = ag(0.107)
     kind, text = V.verdict_e3_peaks({"peaks": [6.0, 18.0], "rows": rows, "best_window": ag(0.41)})

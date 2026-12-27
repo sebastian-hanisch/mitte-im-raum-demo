@@ -4,6 +4,7 @@ Gerechnet wird mit denselben Zugriffsfunktionen wie in der App (mir_results), ve
 Bei Zahlen aus Zufallsläufen steht die Messreihe mit vier festen Zufalls-Seeds dahinter (Mittel über die Seeds); die README nennt Mittel und, wo es zählt, die Streuung."""
 
 import math
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -13,6 +14,9 @@ import mir_dist as D
 import mir_evaluation as V
 import mir_experiments as X
 import mir_results as R
+import mir_scenario as S
+
+README = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
 
 
 def de(x, d=1):
@@ -136,6 +140,22 @@ def test_e3_night_shift():
     assert de(c["median_estimate_h"]["mean"], 2) == "23,50" and de(c["err_min"]["mean"], 1) == "6,3" and pc(c["coverage"]["mean"]) == "69"
     assert de(rows["Zirkulärer Median p = 1"]["err_min"]["mean"], 1) == "7,9" and de(rows["Kleinster Bogen p = ∞"]["err_min"]["mean"], 1) == "15,3"
     assert de(rows["Arithmetisch (Tag ab 12 Uhr)"]["err_min"]["mean"], 1) == "6,3"                      # ein Schnitt weit von der Häufung: so gut wie das Kreismittel
+
+
+def test_e2_frechet_angle_at_antipodal_clusters_depends_on_the_split():
+    """±90° gilt nur bei gleich großen Häufungen: feste 60/40-Aufteilung im Median 72°, feste und zufällige 50/50-Aufteilung im Median 90° von Häufung A."""
+    medians = {}
+    for split in ("fest 60/40", "fest 50/50", "binomial 50/50"):
+        angles = []
+        for seed in X.SEEDS:
+            d = S.Draws(S.cell_seed(seed, "zwei-haeufungen", 180, split))
+            first = S.binomial_counts(d, 500, X.CLUSTER_N, 0.5) if split == "binomial 50/50" else round(X.CLUSTER_N * (0.6 if split == "fest 60/40" else 0.5))
+            intrinsic = np.degrees(X.four_centres(S.two_cluster_angles(d, 500, X.CLUSTER_N, 180, first, X.CLUSTER_SIGMA_DEG))["int"]) % 360
+            angles.append(np.minimum(intrinsic, 360 - intrinsic))
+        medians[split] = float(np.median(np.concatenate(angles)))
+    assert medians["fest 60/40"] == pytest.approx(72.0, abs=0.5)
+    assert medians["fest 50/50"] == pytest.approx(90.0, abs=0.5) and medians["binomial 50/50"] == pytest.approx(90.0, abs=0.5)
+    assert "im Median 72° von A" in README and "im Median 90° von A" in README
 
 
 def test_e3_cut_dependence():
